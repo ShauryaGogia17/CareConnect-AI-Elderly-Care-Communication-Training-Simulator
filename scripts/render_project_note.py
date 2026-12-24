@@ -1,5 +1,6 @@
 """Render PROJECT_NOTE.md to a single-page PDF. Requires reportlab."""
 from pathlib import Path
+import re
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
@@ -21,6 +22,21 @@ styles = {
     "source": ParagraphStyle("source", fontName="Helvetica", fontSize=9, leading=12, textColor=muted, spaceBefore=9),
 }
 story = []
+
+def inline_markup(text):
+    pattern = re.compile(r"(\*\*.+?\*\*|\[[^\]]+\]\(https?://[^)]+\))")
+    parts = pattern.split(text)
+    rendered = []
+    for part in parts:
+        if part.startswith("**") and part.endswith("**"):
+            rendered.append(f"<b>{escape(part[2:-2])}</b>")
+        elif part.startswith("[") and "](" in part and part.endswith(")"):
+            label, url = part[1:].split("](", 1)
+            rendered.append(f'<link href="{escape(url[:-1])}" color="#503587">{escape(label)}</link>')
+        else:
+            rendered.append(escape(part))
+    return "".join(rendered)
+
 for block in (root / "PROJECT_NOTE.md").read_text().strip().split("\n\n"):
     lines = block.splitlines()
     for line in lines:
@@ -35,7 +51,7 @@ for block in (root / "PROJECT_NOTE.md").read_text().strip().split("\n\n"):
         url = "https://console.groq.com/docs/model/openai/gpt-oss-120b"
         story.append(Paragraph(f'Pricing source  <link href="{url}" color="#503587">Groq GPT OSS 120B model documentation</link>', styles["source"]))
     elif body:
-        story.append(Paragraph(escape(body), styles["body"]))
+        story.append(Paragraph(inline_markup(body), styles["body"]))
 
 def footer(canvas, doc):
     canvas.setStrokeColor(colors.HexColor("#ded7ec"))

@@ -1,22 +1,17 @@
 # CareConnect AI
 ## Internship project note
 
-### Overview
-CareConnect AI is a communication practice simulator for elderly-care students. Students speak or type to Margaret Wilson, a fictional 82-year-old resident with mild memory loss who is reluctant to shower. The aim is to practise listening, consent, dignity and respect for refusal.
-
-### Design and technology
-The existing React and TypeScript interface uses Tailwind CSS and Radix UI. An Express backend manages sessions and calls Groq using the default openai/gpt-oss-120b model. Structured responses contain Margaret's dialogue, memory and behaviour observations. Browser speech recognition converts speech to editable text. Browser speech synthesis reads replies aloud and supports mute and replay.
+### Overview and design choices
+CareConnect AI is a communication-practice simulator for elderly-care students. Students speak or type with Margaret Wilson, a fictional 82-year-old resident who has mild memory loss and is reluctant to shower. The existing React and TypeScript interface remains in place; Tailwind CSS and Radix UI provide its styling and controls. An Express API manages isolated in-memory sessions. Margaret's short replies use Groq's Qwen 3.8 27B in instruction mode; GPT-OSS 120B is the default model for end-of-session evaluation. Browser speech recognition and speech synthesis provide voice input and output without a separate speech service in the app.
 
 ### Memory, behaviour and wellbeing
-Each session has its own transcript and a compact list of remembered details. The model receives recent dialogue and memory. Behaviour recognition considers context and labels the latest approach respectful, empathetic, forceful or unclear. When a student expresses credible distress, the simulation pauses and recommends speaking with a trainer or supervisor. Escalated sessions do not receive a score. The mechanism does not contact a trainer automatically.
+The server keeps each session's transcript and compact memory. It records a student's name and selected concerns and preferences from dialogue, then supplies that context to Margaret. Behaviour indicators use the student's actual wording and conversation context; clear pressure is treated as forceful, while a later apology and change of approach remains visible. Clear first-person distress phrases pause role-play and display a supportive recommendation to contact a trainer. The prototype does not contact a trainer automatically.
 
-### Evaluation
-After a normal end, the model assesses seven communication categories using the transcript. The server resolves evidence to actual student turns and calculates the overall score from the category scores. The dashboard offers suggestions, strengths, three recommendations and a downloadable report.
+### Feedback and evaluation
+After a normal session, feedback covers seven categories and includes evidence from student turns, explanations and suggestions. Communication, consent and dignity summaries appear first. Categories without evidence are marked “Not assessed” and omitted from the overall score; pressure lowers consent and dignity scores, and later repair is recorded alongside it.
 
-### Illustrative cost
-Groq lists GPT OSS 120B at $0.33 per million input tokens and $0.71 per million output tokens. Assume ten turns averaging 2,400 input and 700 output tokens each, plus one evaluation of 4,500 input and 1,200 output tokens. That totals 28,500 input and 8,200 output tokens. At those rates, the estimate is $0.015227, or about 1.5 US cents per session. These are assumed token counts, including any billed reasoning tokens in output, not measured usage. Cached discounts, retries, hosting and browser speech costs are excluded. Actual costs vary.
+### Illustrative AI cost per session
+Assume ten dialogue turns with 2,400 input and 100 output tokens each, plus one evaluation with 4,500 input and 1,200 output tokens. At the listed rates, dialogue costs about $0.0232 (Qwen: $0.80/M input and $4.00/M output) and evaluation about $0.00234 (GPT-OSS 120B: $0.33/M input and $0.71/M output). Estimated total: **$0.02554, approximately 2.6 US cents per session**. This is a token-count estimate, not measured billing; actual context and output vary. It excludes hosting, retries and any browser-provided speech service charges. [Qwen pricing](https://console.groq.com/docs/model/qwen/qwen3.8-27b) · [GPT-OSS 120B pricing](https://console.groq.com/docs/model/openai/gpt-oss-120b).
 
-### Limitations and future work
-Sessions are held in memory and browser speech support varies. AI judgments and distress detection can be wrong. Trainer messaging is simulated. Future work could include durable session storage, educator review of scores, broader scenario coverage and measured token usage.
-
-Source for pricing: https://console.groq.com/docs/model/openai/gpt-oss-120b
+### Limitations and next steps
+Sessions are held in server memory and are lost after a server restart. Browser voice support varies. Keyword-based memory and behaviour indicators can miss indirect meaning; AI dialogue and feedback can also be inconsistent, so scores need educator review. Next steps: pilot the five practice scenarios with a trainer, measure actual token use and response latency, broaden and review behaviour and wellbeing examples, and add persistent storage if the prototype is adopted for ongoing use. Qwen 3.8 27B is listed as a preview model, so confirm its availability before a longer-term deployment.
